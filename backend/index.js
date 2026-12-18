@@ -6,10 +6,19 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Initialize OpenAI (you'll need to set OPENAI_API_KEY environment variable)
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || 'your-api-key-here'
-});
+const apiKey = process.env.OPENAI_API_KEY;
+const openai = apiKey ? new OpenAI({ apiKey }) : null;
+
+const requireOpenAI = (res) => {
+  if (!openai) {
+    res.status(503).json({
+      error: 'OpenAI integration is not configured',
+      message: 'Set OPENAI_API_KEY before using AI-generated evaluations.'
+    });
+    return false;
+  }
+  return true;
+};
 
 // In-memory storage (replace with database in production)
 let leaderboard = [];
@@ -116,9 +125,19 @@ app.get('/api/challenge/:gameMode/:level', (req, res) => {
 // Evaluate answer for guess-prompt mode
 app.post('/api/evaluate/guess-prompt', (req, res) => {
   const { challengeId, selectedAnswer, gameMode, level } = req.body;
+
+  if (!challengeId || !selectedAnswer || !gameMode || !level) {
+    return res.status(400).json({
+      error: 'Missing required fields',
+      required: ['challengeId', 'selectedAnswer', 'gameMode', 'level']
+    });
+  }
   
   // Find the challenge
-  const levelChallenges = challenges[gameMode][level];
+  const levelChallenges = challenges[gameMode]?.[level];
+  if (!levelChallenges) {
+    return res.status(404).json({ error: 'Challenge not found' });
+  }
   const challenge = levelChallenges.find(c => c.id === challengeId);
   
   if (!challenge) {
@@ -139,6 +158,15 @@ app.post('/api/evaluate/guess-prompt', (req, res) => {
 // Evaluate answer for craft-prompt mode using GPT-4
 app.post('/api/evaluate/craft-prompt', async (req, res) => {
   const { challengeId, userPrompt, gameMode, level } = req.body;
+
+  if (!challengeId || !userPrompt || !gameMode || !level) {
+    return res.status(400).json({
+      error: 'Missing required fields',
+      required: ['challengeId', 'userPrompt', 'gameMode', 'level']
+    });
+  }
+
+  if (!requireOpenAI(res)) return;
   
   try {
     // Find the challenge
@@ -209,6 +237,15 @@ Respond with a JSON object:
 // Generate new challenge using GPT-4
 app.post('/api/generate-challenge', async (req, res) => {
   const { gameMode, level, topic } = req.body;
+
+  if (!gameMode || !level || !topic) {
+    return res.status(400).json({
+      error: 'Missing required fields',
+      required: ['gameMode', 'level', 'topic']
+    });
+  }
+
+  if (!requireOpenAI(res)) return;
   
   try {
     let generationPrompt = '';
