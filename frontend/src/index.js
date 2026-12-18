@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
 
+const API_BASE_URL = (process.env.REACT_APP_API_URL || 'http://localhost:5000').replace(/\/$/, '');
+
 const App = () => {
   const [currentScreen, setCurrentScreen] = useState('menu');
   const [gameMode, setGameMode] = useState(null);
@@ -60,7 +62,7 @@ const App = () => {
 
   const loadChallenge = async (mode, difficulty) => {
     try {
-      const response = await fetch(`http://localhost:5000/api/challenge/${mode}/${difficulty}`);
+      const response = await fetch(`${API_BASE_URL}/api/challenge/${mode}/${difficulty}`);
       const challenge = await response.json();
       setCurrentChallenge(challenge);
     } catch (error) {
@@ -81,7 +83,7 @@ const App = () => {
       let response;
       
       if (gameMode === 'guess-prompt') {
-        response = await fetch('http://localhost:5000/api/evaluate/guess-prompt', {
+        response = await fetch(`${API_BASE_URL}/api/evaluate/guess-prompt`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -92,7 +94,7 @@ const App = () => {
           })
         });
       } else if (gameMode === 'craft-prompt') {
-        response = await fetch('http://localhost:5000/api/evaluate/craft-prompt', {
+        response = await fetch(`${API_BASE_URL}/api/evaluate/craft-prompt`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -138,7 +140,7 @@ const App = () => {
   
   const updateLeaderboard = async (earnedScore) => {
     try {
-      await fetch('http://localhost:5000/api/leaderboard', {
+      await fetch(`${API_BASE_URL}/api/leaderboard`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -155,7 +157,7 @@ const App = () => {
   
   const loadLeaderboard = async () => {
     try {
-      const response = await fetch('http://localhost:5000/api/leaderboard');
+      const response = await fetch(`${API_BASE_URL}/api/leaderboard`);
       const data = await response.json();
       setLeaderboard(data);
     } catch (error) {

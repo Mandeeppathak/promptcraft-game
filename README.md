@@ -87,6 +87,15 @@ PORT=5000
 
 ### 4. Run the Application
 
+For a backend host other than `http://localhost:5000`, set the frontend API
+base URL before starting React:
+
+```bash
+cd frontend
+cp .env.example .env
+# Edit REACT_APP_API_URL if needed
+```
+
 **Start Backend (Terminal 1):**
 ```bash
 cd backend
