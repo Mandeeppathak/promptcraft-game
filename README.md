@@ -55,7 +55,7 @@ A gamified approach to mastering **Prompt Engineering** through interactive chal
 
 ### 1. Clone Repository
 ```bash
-git clone https://github.com/yourusername/promptcraft-game.git
+git clone https://github.com/Mandeeppathak/promptcraft-game.git
 cd promptcraft-game
 ```
 
